@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planification d'Opération Militaire</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #00ff00;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            border: 3px solid #00ff00;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            margin-bottom: 30px;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00; }
+            50% { text-shadow: 0 0 20px #00ff00, 0 0 30px #00ff00, 0 0 40px #00ff00; }
+        }
+
+        .classified {
+            color: #ff0000;
+            font-size: 1.2em;
+            margin-top: 10px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .panel {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ff00;
+            padding: 20px;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.2);
+        }
+
+        .panel h2 {
+            color: #ffff00;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #00ff00;
+            padding-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #00ff00;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            background: #000;
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #ffff00;
+            box-shadow: 0 0 10px rgba(255, 255, 0, 0.5);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #00ff00 0%, #00cc00 100%);
+            color: #000;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            width: 100%;
+            margin-top: 20px;
+            transition: all 0.3s;
+            font-family: 'Courier New', monospace;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #ffff00 0%, #ffcc00 100%);
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(255, 255, 0, 0.5);
+        }
+
+        .result {
+            display: none;
+            background: rgba(0, 0, 0, 0.9);
+            border: 3px solid #ff0000;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.5);
+        }
+
+        .result h2 {
+            color: #ff0000;
+            font-size: 2em;
+            margin-bottom: 20px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .info-line {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid #00ff00;
+            margin-bottom: 10px;
+        }
+
+        .info-line:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #ffff00;
+            font-weight: bold;
+        }
+
+        .info-value {
+            color: #00ff00;
+        }
+
+        .section {
+            margin-top: 30px;
+            padding: 20px;
+            border: 2px solid #ffff00;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .section h3 {
+            color: #ffff00;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .status-bar {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .status-item {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            border: 2px solid #00ff00;
+            background: rgba(0, 255, 0, 0.1);
+        }
+
+        .status-item.critical {
+            border-color: #ff0000;
+            background: rgba(255, 0, 0, 0.1);
+        }
+
+        .status-item.warning {
+            border-color: #ffff00;
+            background: rgba(255, 255, 0, 0.1);
+        }
+
+        .timestamp {
+            text-align: center;
+            margin-top: 20px;
+            color: #ffff00;
+            font-size: 1.2em;
+        }
+
+        .print-btn {
+            background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%);
+            color: #fff;
+            margin-top: 10px;
+        }
+
+        .print-btn:hover {
+            background: linear-gradient(135deg, #ff3333 0%, #ff0000 100%);
+        }
+
+        @media (max-width: 968px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            font-size: 1.5em;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎖️ PLANIFICATION D'OPÉRATION MILITAIRE 🎖️</h1>
+            <div class="classified">⚠️ DOCUMENT CLASSIFIÉ - TOP SECRET ⚠️</div>
+            <div style="color: #ffff00; margin-top: 10px;">SYSTÈME DE COMMANDEMENT TACTIQUE v2.0</div>
+        </div>
+
+        <div id="form-section">
+            <div class="grid">
+                <div class="panel">
+                    <h2>📋 Informations Générales</h2>
+                    <div class="form-group">
+                        <label>Nom de l'Opération :</label>
+                        <input type="text" id="opName" placeholder="Ex: TEMPÊTE DU DÉSERT">
+                    </div>
+                    <div class="form-group">
+                        <label>Code d'Opération :</label>
+                        <input type="text" id="opCode" placeholder="Ex: BRAVO-7-ALPHA">
+                    </div>
+                    <div class="form-group">
+                        <label>Niveau de Classification :</label>
+                        <select id="classification">
+                            <option value="TOP SECRET">TOP SECRET</option>
+                            <option value="SECRET">SECRET</option>
+                            <option value="CONFIDENTIEL">CONFIDENTIEL</option>
+                            <option value="RESTREINT">RESTREINT</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Type d'Opération :</label>
+                        <select id="opType">
+                            <option value="RECONNAISSANCE">Reconnaissance</option>
+                            <option value="ASSAUT">Assaut Direct</option>
+                            <option value="INFILTRATION">Infiltration</option>
+                            <option value="EXTRACTION">Extraction</option>
+                            <option value="DÉFENSE">Défense Stratégique</option>
+                            <option value="RAID">Raid Éclair</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h2>📍 Zone d'Opération</h2>
+                    <div class="form-group">
+                        <label>Localisation :</label>
+                        <input type="text" id="location" placeholder="Ex: Secteur Delta-5, Zone Urbaine">
+                    </div>
+                    <div class="form-group">
+                        <label>Coordonnées GPS :</label>
+                        <input type="text" id="gps" placeholder="Ex: 48.8566° N, 2.3522° E">
+                    </div>
+                    <div class="form-group">
+                        <label>Terrain :</label>
+                        <select id="terrain">
+                            <option value="URBAIN">Urbain</option>
+                            <option value="DÉSERT">Désert</option>
+                            <option value="FORÊT">Forêt Dense</option>
+                            <option value="MONTAGNE">Montagne</option>
+                            <option value="CÔTIER">Côtier</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Conditions Météo :</label>
+                        <select id="weather">
+                            <option value="CLAIR">Clair</option>
+                            <option value="NUAGEUX">Nuageux</option>
+                            <option value="PLUIE">Pluie</option>
+                            <option value="BROUILLARD">Brouillard Dense</option>
+                            <option value="TEMPÊTE">Tempête</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid">
+                <div class="panel">
+                    <h2>👥 Forces Déployées</h2>
+                    <div class="form-group">
+                        <label>Commandant de l'Opération :</label>
+                        <input type="text" id="commander" placeholder="Ex: Col. Marcus Stone">
+                    </div>
+                    <div class="form-group">
+                        <label>Effectif Total :</label>
+                        <input type="number" id="troops" placeholder="Ex: 50" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Unités Spéciales :</label>
+                        <input type="text" id="specialUnits" placeholder="Ex: Alpha Squad, Bravo Team">
+                    </div>
+                    <div class="form-group">
+                        <label>Support Aérien :</label>
+                        <select id="airSupport">
+                            <option value="AUCUN">Aucun</option>
+                            <option value="HÉLICOPTÈRES">Hélicoptères</option>
+                            <option value="DRONES">Drones de Combat</option>
+                            <option value="AVIONS">Avions de Chasse</option>
+                            <option value="COMPLET">Support Complet</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h2>🎯 Objectifs de Mission</h2>
+                    <div class="form-group">
+                        <label>Objectif Principal :</label>
+                        <textarea id="mainObjective" placeholder="Ex: Sécuriser la zone et neutraliser les menaces"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Objectifs Secondaires :</label>
+                        <textarea id="secondaryObjectives" placeholder="Ex: Récupérer le matériel, Établir un périmètre"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Niveau de Menace :</label>
+                        <select id="threatLevel">
+                            <option value="FAIBLE">Faible</option>
+                            <option value="MODÉRÉ">Modéré</option>
+                            <option value="ÉLEVÉ">Élevé</option>
+                            <option value="CRITIQUE">Critique</option>
+                            <option value="EXTRÊME">Extrême</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>⏱️ Timing et Durée</h2>
+                <div class="grid">
+                    <div class="form-group">
+                        <label>Date de Déploiement :</label>
+                        <input type="date" id="deployDate">
+                    </div>
+                    <div class="form-group">
+                        <label>Heure H :</label>
+                        <input type="time" id="hHour">
+                    </div>
+                    <div class="form-group">
+                        <label>Durée Estimée :</label>
+                        <input type="text" id="duration" placeholder="Ex: 6 heures">
+                    </div>
+                    <div class="form-group">
+                        <label>Point d'Extraction :</label>
+                        <input type="text" id="extraction" placeholder="Ex: LZ Bravo">
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn" onclick="generateOperation()">🎖️ GÉNÉRER LE BRIEFING OPÉRATIONNEL 🎖️</button>
+        </div>
+
+        <div class="loading" id="loading">
+            🔄 GÉNÉRATION DU BRIEFING EN COURS
+        </div>
+
+        <div class="result" id="result">
+            <h2>📄 BRIEFING OPÉRATIONNEL</h2>
+            <div id="briefing-content"></div>
+            <button class="btn print-btn" onclick="window.print()">🖨️ IMPRIMER LE DOCUMENT</button>
+            <button class="btn" onclick="resetForm()">🔄 NOUVELLE OPÉRATION</button>
+        </div>
+    </div>
+
+    <script>
+        function generateOperation() {
+            // Récupérer toutes les valeurs
+            const opName = document.getElementById('opName').value || 'OPÉRATION SANS NOM';
+            const opCode = document.getElementById('opCode').value || 'OP-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+            const classification = document.getElementById('classification').value;
+            const opType = document.getElementById('opType').value;
+            const location = document.getElementById('location').value || 'Non spécifié';
+            const gps = document.getElementById('gps').value || 'Coordonnées classifiées';
+            const terrain = document.getElementById('terrain').value;
+            const weather = document.getElementById('weather').value;
+            const commander = document.getElementById('commander').value || 'Commandant Non Assigné';
+            const troops = document.getElementById('troops').value || '0';
+            const specialUnits = document.getElementById('specialUnits').value || 'Aucune unité spéciale';
+            const airSupport = document.getElementById('airSupport').value;
+            const mainObjective = document.getElementById('mainObjective').value || 'Objectif non défini';
+            const secondaryObjectives = document.getElementById('secondaryObjectives').value || 'Aucun objectif secondaire';
+            const threatLevel = document.getElementById('threatLevel').value;
+            const deployDate = document.getElementById('deployDate').value || 'À déterminer';
+            const hHour = document.getElementById('hHour').value || '00:00';
+            const duration = document.getElementById('duration').value || 'Non estimée';
+            const extraction = document.getElementById('extraction').value || 'À déterminer';
+
+            // Afficher le chargement
+            document.getElementById('form-section').style.display = 'none';
+            document.getElementById('loading').classList.add('active');
+
+            // Simuler un délai de génération
+            setTimeout(() => {
+                document.getElementById('loading').classList.remove('active');
+
+                const now = new Date();
+                const timestamp = now.toLocaleString('fr-FR', { 
+                    dateStyle: 'full', 
+                    timeStyle: 'long' 
+                });
+
+                const briefingHTML = `
+                    <div class="info-line">
+                        <span class="info-label">📋 NOM DE L'OPÉRATION:</span>
+                        <span class="info-value">${opName}</span>
+                    </div>
+                    <div class="info-line">
+                        <span class="info-label">🔐 CODE D'OPÉRATION:</span>
+                        <span class="info-value">${opCode}</span>
+                    </div>
+                    <div class="info-line">
+                        <span class="info-label">⚠️ CLASSIFICATION:</span>
+                        <span class="info-value" style="color: #ff0000;">${classification}</span>
+                    </div>
+                    <div class="info-line">
+                        <span class="info-label">⚔️ TYPE:</span>
+                        <span class="info-value">${opType}</span>
+                    </div>
+
+                    <div class="section">
+                        <h3>📍 ZONE D'OPÉRATION</h3>
+                        <div class="info-line">
+                            <span class="info-label">Localisation:</span>
+                            <span class="info-value">${location}</span>
+                        </div>
+                        <div class="info-line">
+                            <span class="info-label">Coordonnées GPS:</span>
+                            <span class="info-value">${gps}</span>
+                        </div>
+                        <div class="info-line">
+                            <span class="info-label">Type de Terrain:</span>
+                            <span class="info-value">${terrain}</span>
+                        </div>
+                        <div class="info-line">
+                            <span class="info-label">Conditions Météo:</span>
+                            <span class="info-value">${weather}</span>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>👥 FORCES DÉPLOYÉES</h3>
+                        <div class="info-line">
+                            <span class="info-label">Commandant:</span>
+                            <span class="info-value">${commander}</span>
+                        </div>
+                        <div class="info-line">
+                            <span class="info-label">Effectif Total:</span>
+                            <span class="info-value">${troops} soldats</span>
+                        </div>
+                        <div class="info-line">
+                            <span class="info-label">Unités Spéciales:</span>
+                            <span class="info-value">${specialUnits}</span>
+                        </div>
+                        <div class="info-line">
+                            <span class="info-label">Support Aérien:</span>
+                            <span class="info-value">${airSupport}</span>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>🎯 OBJECTIFS DE MISSION</h3>
+                        <div class="info-line">
+                            <span class="info-label">Objectif Principal:</span>
+                            <span class="info-value">${mainObjective}</span>
+                        </div>
+                        <div class="info-line">
+                            <span class="info-label">Objectifs Secondaires:</span>
+                            <span class="info-value">${secondaryObjectives}</span>
+                        </div>
+                        <div class="info-line">
+                            <span class="info-label">Niveau de Menace:</span>
+                            <span class="info-value" style="color: ${threatLevel === 'EXTRÊME' || threatLevel === 'CRITIQUE' ? '#ff0000' : '#ffff00'};">${threatLevel}</span>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h3>⏱️ TIMING ET DURÉE</h3>
+                        <div class="info-line">
+                            <span class="info-label">Date de Déploiement:</span>
+                            <span class="info-value">${deployDate}</span>
+                        </div>
+                        <div class="info-line">
+                            <span class="info-label">Heure H:</span>
+                            <span class="info-value">${hHour}</span>
+                        </div>
+                        <div class="info-line">
+                            <span class="info-label">Durée Estimée:</span>
+                            <span class="info-value">${duration}</span>
+                        </div>
+                        <div class="info-line">
+                            <span class="info-label">Point d'Extraction:</span>
+                            <span class="info-value">${extraction}</span>
+                        </div>
+                    </div>
+
+                    <div class="status-bar">
+                        <div class="status-item ${threatLevel === 'EXTRÊME' || threatLevel === 'CRITIQUE' ? 'critical' : threatLevel === 'ÉLEVÉ' ? 'warning' : ''}">
+                            <div style="font-size: 1.5em; margin-bottom: 5px;">⚠️</div>
+                            <div>MENACE</div>
+                            <div style="font-size: 1.2em; margin-top: 5px;">${threatLevel}</div>
+                        </div>
+                        <div class="status-item">
+                            <div style="font-size: 1.5em; margin-bottom: 5px;">✅</div>
+                            <div>STATUT</div>
+                            <div style="font-size: 1.2em; margin-top: 5px;">APPROUVÉ</div>
+                        </div>
+                        <div class="status-item">
+                            <div style="font-size: 1.5em; margin-bottom: 5px;">🎖️</div>
+                            <div>PRIORITÉ</div>
+                            <div style="font-size: 1.2em; margin-top: 5px;">MAXIMUM</div>
+                        </div>
+                    </div>
+
+                    <div class="timestamp">
+                        📅 Document généré le: ${timestamp}<br>
+                        🔐 Signature électronique: #${Math.random().toString(36).substr(2, 16).toUpperCase()}
+                    </div>
+                `;
+
+                document.getElementById('briefing-content').innerHTML = briefingHTML;
+                document.getElementById('result').style.display = 'block';
+            }, 2000);
+        }
+
+        function resetForm() {
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('form-section').style.display = 'block';
+            document.querySelectorAll('input, textarea').forEach(el => el.value = '');
+        }
+
+        // Définir la date d'aujourd'hui par défaut
+        document.getElementById('deployDate').valueAsDate = new Date();
+    </script>
+</body>
+</html>
